@@ -1,0 +1,40 @@
+{
+  "name": "gitskill-insights",
+  "version": "1.0.0",
+  "description": "Automated Developer Competency Profiling Engine using GitHub GraphQL API",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "analyze": "tsx src/index.ts analyze",
+    "web": "tsx src/web-server.ts",
+    "test": "echo \"Tests coming soon\""
+  },
+  "keywords": [
+    "github",
+    "analytics",
+    "developer",
+    "skills",
+    "profiling"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@octokit/graphql": "^7.0.2",
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.22.1",
+    "ora": "^8.0.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/node": "^20.10.6",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}

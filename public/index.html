@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitSkill Insights - Developer Profiling</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #64748b;
+            font-size: 1.125rem;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #cbd5e1;
+        }
+
+        button {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px 0 rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(102, 126, 234, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .examples {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #f1f5f9;
+        }
+
+        .examples h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .tag {
+            padding: 0.5rem 1rem;
+            background: #f1f5f9;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f1f5f9;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading p {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .error {
+            display: none;
+            padding: 1rem;
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            border-radius: 12px;
+            color: #991b1b;
+            margin-bottom: 1rem;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 2rem 1.5rem;
+            }
+
+            .logo h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>🎯 GitSkill</h1>
+            <p>Developer Competency Profiling</p>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <form id="analyzeForm">
+            <div class="form-group">
+                <label for="username">GitHub Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter any GitHub username..." required
+                    autocomplete="off">
+            </div>
+
+            <button type="submit" id="submitBtn">
+                🚀 Analyze Developer
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing <strong id="analyzingUser"></strong>...</p>
+            <p style="font-size: 0.875rem; margin-top: 0.5rem;">This may take 30-60 seconds</p>
+        </div>
+
+        <div class="examples">
+            <h3>Try These Examples:</h3>
+            <div class="example-tags">
+                <span class="tag" onclick="fillUsername('torvalds')">torvalds</span>
+                <span class="tag" onclick="fillUsername('gaearon')">gaearon</span>
+                <span class="tag" onclick="fillUsername('tj')">tj</span>
+                <span class="tag" onclick="fillUsername('kentcdodds')">kentcdodds</span>
+                <span class="tag" onclick="fillUsername('sindresorhus')">sindresorhus</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('analyzeForm');
+        const usernameInput = document.getElementById('username');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const analyzingUser = document.getElementById('analyzingUser');
+
+        function fillUsername(username) {
+            usernameInput.value = username;
+            usernameInput.focus();
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = usernameInput.value.trim();
+            if (!username) return;
+
+            // Hide error
+            errorDiv.classList.remove('active');
+
+            // Show loading
+            form.style.display = 'none';
+            loading.classList.add('active');
+            analyzingUser.textContent = username;
+
+            try {
+                const response = await fetch('http://localhost:3000/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Open the report in a new window
+                    window.open(data.reportUrl, '_blank');
+
+                    // Reset form after a delay
+                    setTimeout(() => {
+                        form.style.display = 'block';
+                        loading.classList.remove('active');
+                        usernameInput.value = '';
+                    }, 2000);
+                } else {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+            } catch (error) {
+                form.style.display = 'block';
+                loading.classList.remove('active');
+
+                let errorMessage = error.message;
+
+                // Better error messages
+                if (errorMessage.includes('502') || errorMessage.includes('Bad Gateway')) {
+                    errorMessage = '⚠️ GitHub API is temporarily unavailable. Please wait a few minutes and try again.';
+                } else if (errorMessage.includes('rate limit') || errorMessage.includes('403')) {
+                    errorMessage = '⏱️ Rate limit exceeded! Please wait 10-15 minutes before analyzing more users.';
+                } else if (errorMessage.includes('404') || errorMessage.includes('not found')) {
+                    errorMessage = '❌ User "' + username + '" not found. Please check the username.';
+                } else if (errorMessage.includes('Network') || errorMessage.includes('fetch')) {
+                    errorMessage = '🌐 Network error. Make sure the server is running (npm run web).';
+                } else {
+                    errorMessage = '❌ ' + errorMessage;
+                }
+
+                errorDiv.innerHTML = errorMessage;
+                errorDiv.classList.add('active');
+            }
+        });
+    </script>
+</body>
+
+</html>

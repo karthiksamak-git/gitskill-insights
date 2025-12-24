@@ -1,0 +1,247 @@
+import fs from 'fs/promises';
+import path from 'path';
+import { SkillReport } from './types.js';
+
+export class ReportGenerator {
+    /**
+     * Generate JSON report
+     */
+    static async generateJSON(report: SkillReport, outputDir: string = './reports'): Promise<string> {
+        await fs.mkdir(outputDir, { recursive: true });
+
+        const filename = `skill-report-${report.metadata.username}-${Date.now()}.json`;
+        const filepath = path.join(outputDir, filename);
+
+        await fs.writeFile(filepath, JSON.stringify(report, null, 2));
+
+        return filepath;
+    }
+
+    /**
+     * Generate Markdown report
+     */
+    static async generateMarkdown(report: SkillReport, outputDir: string = './reports'): Promise<string> {
+        await fs.mkdir(outputDir, { recursive: true });
+
+        const filename = `skill-report-${report.metadata.username}-${Date.now()}.md`;
+        const filepath = path.join(outputDir, filename);
+
+        const markdown = this.buildMarkdown(report);
+        await fs.writeFile(filepath, markdown);
+
+        return filepath;
+    }
+
+    /**
+     * Build formatted Markdown content
+     */
+    private static buildMarkdown(report: SkillReport): string {
+        const { metadata, executiveSummary, skillRadar, scores, projectHighlights, growthTrend, rawMetrics } = report;
+
+        return `# 🎯 GitSkill Insights - Developer Competency Report
+
+**Username:** @${metadata.username}  
+**Generated:** ${new Date(metadata.generatedAt).toLocaleString()}  
+**Analysis Window:** ${metadata.analysisWindow}
+
+---
+
+## 📊 Executive Summary
+
+${executiveSummary}
+
+---
+
+## 💻 Tech Stack Matrix
+
+### 🔥 Primary Skills (>15% codebase)
+${this.formatLanguageTable(skillRadar.primary)}
+
+### ⚡ Secondary Skills (5-15% codebase)
+${skillRadar.secondary.length > 0
+                ? this.formatLanguageTable(skillRadar.secondary)
+                : '*No secondary languages in this range*'}
+
+### 📚 Familiar Technologies (<5% codebase)
+${skillRadar.familiar.length > 0
+                ? this.formatLanguageList(skillRadar.familiar)
+                : '*No additional languages*'}
+
+---
+
+## 📈 Performance Scores
+
+### 🎓 Development Discipline Score: ${scores.discipline.score}/100
+
+| Metric | Score |
+|--------|-------|
+| **Test Coverage** | ${scores.discipline.breakdown.testCoverage}/100 |
+| **Documentation Quality** | ${scores.discipline.breakdown.documentationQuality}/100 |
+| **Project Maturity** | ${scores.discipline.breakdown.projectMaturity}/100 |
+
+**Analysis:** ${this.getDisciplineAnalysis(scores.discipline.score)}
+
+---
+
+### 🤝 Collaboration Index: ${scores.collaboration.level}
+
+| Metric | Value |
+|--------|-------|
+| **Level** | ${scores.collaboration.level} |
+| **Code/Review Ratio** | ${scores.collaboration.ratio} |
+| **Commits (Code Written)** | ${scores.collaboration.details.codeWritten.toLocaleString()} |
+| **PRs Reviewed** | ${scores.collaboration.details.codeReviewed.toLocaleString()} |
+| **Review Participation** | ${scores.collaboration.details.reviewPercentage}% |
+
+**Analysis:** ${this.getCollaborationAnalysis(scores.collaboration)}
+
+---
+
+### ⚡ Activity Velocity
+
+| Metric | Value |
+|--------|-------|
+| **Commits/Month** | ${scores.velocity.commitsPerMonth} |
+| **Peak Period** | ${scores.velocity.peakPeriod} |
+| **Consistency** | ${scores.velocity.consistency}% |
+| **Trend** | ${scores.velocity.trend} ${this.getTrendEmoji(scores.velocity.trend)} |
+
+**Analysis:** ${this.getVelocityAnalysis(scores.velocity)}
+
+---
+
+## 🏆 Project Highlights
+
+${projectHighlights.map((project, index) => `
+### ${index + 1}. ${project.name}
+
+${project.description}
+
+- **⭐ Stars:** ${project.stars}
+- **💻 Primary Language:** ${project.primaryLanguage}
+- **🔧 Complexity Score:** ${project.complexity}
+- **🔗 URL:** ${project.url}
+`).join('\n')}
+
+---
+
+## 📊 Growth Trend
+
+### 🆕 New Languages (Last 12 Months)
+${growthTrend.newLanguages.length > 0
+                ? growthTrend.newLanguages.map(lang => `- ${lang}`).join('\n')
+                : '*No new languages added*'}
+
+### 🚀 Emerging Tech Stacks
+${growthTrend.emergingStacks.length > 0
+                ? growthTrend.emergingStacks.map(stack => `- ${stack}`).join('\n')
+                : '*Maintaining current stack*'}
+
+### 📈 Evolution Summary
+${growthTrend.evolution}
+
+---
+
+## 📉 Raw Metrics
+
+| Metric | Value |
+|--------|-------|
+| **Total Repositories** | ${rawMetrics.totalRepositories} |
+| **Total Commits** | ${rawMetrics.totalCommits.toLocaleString()} |
+| **Total Stars** | ${rawMetrics.totalStars.toLocaleString()} |
+| **Total Forks** | ${rawMetrics.totalForks.toLocaleString()} |
+
+---
+
+## 🎯 Key Takeaways
+
+1. **Primary Expertise:** ${skillRadar.primary.map(l => l.language).join(', ')}
+2. **Engineering Quality:** ${scores.discipline.score >= 70 ? '✅ High' : scores.discipline.score >= 40 ? '⚠️ Medium' : '❌ Needs Improvement'}
+3. **Collaboration Level:** ${scores.collaboration.level}
+4. **Activity Trend:** ${scores.velocity.trend}
+
+---
+
+*Generated by GitSkill Insights - Automated Developer Competency Profiling Engine*
+`;
+    }
+
+    private static formatLanguageTable(languages: any[]): string {
+        if (languages.length === 0) return '*None*';
+
+        return `
+| Language | Usage | Percentage |
+|----------|-------|------------|
+${languages.map(lang =>
+            `| ${lang.language} | ${this.formatBytes(lang.bytes)} | ${lang.percentage.toFixed(2)}% |`
+        ).join('\n')}`;
+    }
+
+    private static formatLanguageList(languages: any[]): string {
+        return languages.map(lang => `- ${lang.language} (${lang.percentage.toFixed(1)}%)`).join('\n');
+    }
+
+    private static formatBytes(bytes: number): string {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    private static getDisciplineAnalysis(score: number): string {
+        if (score >= 80) return '🌟 Excellent engineering practices with comprehensive testing and documentation.';
+        if (score >= 60) return '✅ Good engineering discipline. Consider expanding test coverage.';
+        if (score >= 40) return '⚠️ Moderate discipline. Focus on adding tests and documentation.';
+        return '❌ Needs improvement. Prioritize testing and documentation practices.';
+    }
+
+    private static getCollaborationAnalysis(collab: any): string {
+        if (collab.level === 'Lead') return '🌟 Outstanding collaboration with extensive code review activity. Shows technical leadership.';
+        if (collab.level === 'Senior') return '✅ Strong collaboration skills with regular code reviews.';
+        if (collab.level === 'Mid-Level') return '💪 Growing collaboration experience. Continue engaging in code reviews.';
+        return '🌱 Early-stage collaboration. Focus on participating in more code reviews.';
+    }
+
+    private static getVelocityAnalysis(velocity: any): string {
+        const consistency = velocity.consistency >= 70 ? 'highly consistent' : velocity.consistency >= 50 ? 'moderately consistent' : 'variable';
+        return `${consistency.charAt(0).toUpperCase() + consistency.slice(1)} contributor with ${velocity.trend.toLowerCase()} activity trend. Peak productivity in ${velocity.peakPeriod}.`;
+    }
+
+    private static getTrendEmoji(trend: string): string {
+        if (trend === 'Increasing') return '📈';
+        if (trend === 'Decreasing') return '📉';
+        return '➡️';
+    }
+
+    /**
+     * Display report in console
+     */
+    static displayConsole(report: SkillReport): void {
+        console.log('\n' + '='.repeat(80));
+        console.log('🎯 GitSkill Insights - Developer Competency Report');
+        console.log('='.repeat(80) + '\n');
+
+        console.log(`👤 Username: @${report.metadata.username}`);
+        console.log(`📅 Generated: ${new Date(report.metadata.generatedAt).toLocaleString()}`);
+        console.log(`⏱️  Analysis Window: ${report.metadata.analysisWindow}\n`);
+
+        console.log('📊 Executive Summary:');
+        console.log(`   ${report.executiveSummary}\n`);
+
+        console.log('💻 Top Skills:');
+        report.skillRadar.primary.forEach(lang => {
+            console.log(`   • ${lang.language} - ${lang.percentage.toFixed(1)}%`);
+        });
+
+        console.log('\n📈 Scores:');
+        console.log(`   🎓 Discipline: ${report.scores.discipline.score}/100`);
+        console.log(`   🤝 Collaboration: ${report.scores.collaboration.level}`);
+        console.log(`   ⚡ Activity: ${report.scores.velocity.commitsPerMonth} commits/month (${report.scores.velocity.trend})`);
+
+        console.log('\n🏆 Top Projects:');
+        report.projectHighlights.forEach((project, i) => {
+            console.log(`   ${i + 1}. ${project.name} (⭐ ${project.stars})`);
+        });
+
+        console.log('\n' + '='.repeat(80) + '\n');
+    }
+}
