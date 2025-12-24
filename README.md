@@ -1,8 +1,22 @@
-# 🎯 GitSkill Insights
+# 🎯 GitSkill Insights – Automated Developer Competency Profiling Engine
 
-**Automated Developer Competency Profiling Engine**
+> **Turn Github Data into Professional Competency Reports**
 
-Transform your GitHub activity into a professional, industry-ready skill competency report. Move beyond the "Green Square" contribution graph and provide quantitative proof of your technical depth, code quality, and collaboration habits.
+GitSkill Insights is a powerful analytics engine that transforms raw GitHub repository data into professional **Skill Competency Reports**. It evaluates code quality, collaboration habits, technical depth, and consistency to provide a comprehensive profile of any developer.
+
+---
+
+## 📸 **Screenshots**
+
+### **Landing Page**
+*(Add screenshot of the landing page here)*
+`screenshots/landing-page.png`
+
+### **Report Dashboard**
+*(Add screenshot of the HTML dashboard here)*
+`screenshots/dashboard.png`
+
+---
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
